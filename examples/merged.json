@@ -1,0 +1,49 @@
+{
+ "generated_at": "2026-11-28T02:27:26.736Z",
+ "counts": {
+  "total": 3,
+  "bilibili": 2,
+  "douyin": 1
+ },
+ "items": [
+  {
+   "platform": "bilibili",
+   "folder_id": "1001",
+   "folder_title": "示例收藏夹A",
+   "item_id": "BV1xx411c7mD",
+   "url": "https://www.bilibili.com/video/BV1xx411c7mD",
+   "title": "示例视频标题一",
+   "author": "示例作者",
+   "duration": 612,
+   "saved_time": 1767225600,
+   "created_time": 1764547200,
+   "description": "示例描述"
+  },
+  {
+   "platform": "bilibili",
+   "folder_id": "1001",
+   "folder_title": "示例收藏夹A",
+   "item_id": "BV1xx411c7mE",
+   "url": "https://www.bilibili.com/video/BV1xx411c7mE",
+   "title": "示例视频标题二",
+   "author": "示例作者",
+   "duration": 240,
+   "saved_time": 1767225700,
+   "created_time": 1764547300,
+   "description": ""
+  },
+  {
+   "platform": "douyin",
+   "folder_id": "2002",
+   "folder_title": "示例收藏夹B",
+   "item_id": "7400000000000000000",
+   "url": "https://www.douyin.com/video/7400000000000000000",
+   "title": "示例视频标题三",
+   "author": "示例作者",
+   "duration": null,
+   "saved_time": null,
+   "created_time": 1767225600,
+   "description": ""
+  }
+ ]
+}

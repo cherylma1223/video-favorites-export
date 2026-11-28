@@ -1,0 +1,39 @@
+{
+ "name": "video-favorites-export",
+ "version": "1.0.0",
+ "description": "Export Bilibili / Douyin favorites (收藏夹) from the local logged-in browser to structured JSON. 导出 B站/抖音收藏夹为 JSON。",
+ "type": "module",
+ "bin": {
+  "video-favorites-export": "scripts/export.mjs"
+ },
+ "engines": {
+  "node": ">=22"
+ },
+ "scripts": {
+  "selftest": "node scripts/selftest.mjs",
+  "check": "node scripts/check-env.mjs Default",
+  "export": "node scripts/export.mjs",
+  "merge": "node scripts/merge.mjs",
+  "pack": "node -e \"require('child_process').execSync('zip -r favorites-export.zip . -x \\\"*/node_modules/*\\\" -x \\\"favorites-export.zip\\\"',{stdio:'inherit'})\""
+ },
+ "files": [
+  "SKILL.md",
+  "README.md",
+  "SECURITY.md",
+  "CHANGELOG.md",
+  "LICENSE",
+  "scripts",
+  "references",
+  "examples"
+ ],
+ "keywords": [
+  "bilibili",
+  "douyin",
+  "favorites",
+  "收藏夹",
+  "export",
+  "skill",
+  "agent"
+ ],
+ "license": "MIT"
+}

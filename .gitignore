@@ -1,0 +1,6 @@
+favorites-export/
+out/
+temp_update/
+*.log
+node_modules/
+.DS_Store

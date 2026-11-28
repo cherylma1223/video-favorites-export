@@ -1,0 +1,23 @@
+{
+ "platform": "douyin",
+ "exported_at": "2026-01-01T00:00:00.000Z",
+ "folders": [
+  {
+   "folder_id": "2002",
+   "folder_title": "示例收藏夹B",
+   "folder_count": 1,
+   "videos": [
+    {
+     "item_id": "7400000000000000000",
+     "title": "示例视频标题三",
+     "url": "https://www.douyin.com/video/7400000000000000000",
+     "author": "示例作者",
+     "duration": null,
+     "saved_time": null,
+     "created_time": 1767225600,
+     "description": ""
+    }
+   ]
+  }
+ ]
+}

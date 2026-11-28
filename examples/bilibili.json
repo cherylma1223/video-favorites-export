@@ -1,0 +1,37 @@
+{
+ "platform": "bilibili",
+ "account": {
+  "mid": 10001,
+  "name": "示例用户"
+ },
+ "exported_at": "2026-01-01T00:00:00.000Z",
+ "folders": [
+  {
+   "folder_id": "1001",
+   "folder_title": "示例收藏夹A",
+   "folder_count": 2,
+   "videos": [
+    {
+     "item_id": "BV1xx411c7mD",
+     "title": "示例视频标题一",
+     "url": "https://www.bilibili.com/video/BV1xx411c7mD",
+     "author": "示例作者",
+     "duration": 612,
+     "saved_time": 1767225600,
+     "created_time": 1764547200,
+     "description": "示例描述"
+    },
+    {
+     "item_id": "BV1xx411c7mE",
+     "title": "示例视频标题二",
+     "url": "https://www.bilibili.com/video/BV1xx411c7mE",
+     "author": "示例作者",
+     "duration": 240,
+     "saved_time": 1767225700,
+     "created_time": 1764547300,
+     "description": ""
+    }
+   ]
+  }
+ ]
+}
