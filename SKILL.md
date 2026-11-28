@@ -1,6 +1,6 @@
 ---
 name: video-favorites-export
-version: 1.0.1
+version: 1.1.0
 description: "把本机 Chrome 中已登录账号的 B站（哔哩哔哩）与抖音收藏夹导出为结构化 JSON：收藏夹列表、视频标题、作者、时长、链接、收藏时间。当用户要同步 / 备份 / 导出 B站收藏夹、抖音收藏夹、抖音「我的收藏」，或需要一份可导入数据库或表格的视频清单时使用。也可用于两个平台上「某主题」的收藏夹增量抓取。Export Bilibili / Douyin favorites to JSON."
 license: MIT
 metadata:
@@ -9,7 +9,7 @@ metadata:
   cliHelp: "node scripts/export.mjs --help"
 ---
 
-# video-favorites-export（v1.0.0）
+# video-favorites-export（v1.0.2）
 
 把 **本机 Chrome 里已登录账号**的 B站 / 抖音收藏夹导出成 JSON。全程只读，不代登录、不下载视频、不写任何远端数据。
 
@@ -51,6 +51,38 @@ node scripts/check-env.mjs Default
 
 输出 `"ok": true` 才继续；否则按 `issues` 提示让用户处理（多为未装 Chrome / profile 名不对 / Node 版本过低）。
 
+## 第一步：先让用户选平台（必须）
+
+本 skill 支持多平台，**不要替用户决定**。先问用户要导出哪些（可多选）：
+
+```bash
+node scripts/export.mjs --list-platforms   # 列出当前支持的平台（JSON）
+```
+
+当前平台：
+
+| id | 名称 |
+|---|---|
+| `bilibili` | B站（哔哩哔哩） |
+| `douyin` | 抖音 |
+
+然后把用户的选择**显式**传给 `--platform`（逗号分隔，可多选）：
+
+```bash
+node scripts/export.mjs --platform douyin
+node scripts/export.mjs --platform bilibili,douyin
+node scripts/export.mjs --all                       # 全部平台
+```
+
+> 在终端里直接运行且不传 `--platform` 时，会给用户一个交互式多选菜单；
+> 非交互环境（被 agent 调用、管道）**不会静默导出全部**，而是以退出码 2 报错，要求显式指定。
+
+### 扩展新平台（如小红书）
+
+1. 新建 `scripts/xiaohongshu.mjs`，导出同签名函数 `exportXiaohongshu({ profile, outDir, match, headed, quiet, log })`
+2. 在 `scripts/platforms.mjs` 的 `PLATFORMS` 里追加一项 `{ id, label, run }`
+3. 输出写到 `<outDir>/xiaohongshu.json`，字段与现有平台一致即可自动并入 `merged.json`
+
 ## 三步用法
 
 ```bash
@@ -58,7 +90,7 @@ node scripts/check-env.mjs Default
 node scripts/check-env.mjs Default
 
 # 2) 导出（默认两个平台，全部收藏夹）
-node scripts/export.mjs --platform both --out ./favorites-export
+node scripts/export.mjs --platform douyin,bilibili --out ./favorites-export
 
 # 3) 读结果
 cat ./favorites-export/summary.json

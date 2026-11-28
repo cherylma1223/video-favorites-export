@@ -29,10 +29,18 @@ node scripts/check-env.mjs Default
 node scripts/check-env.mjs Default
 
 # 2) 导出（默认两个平台、全部收藏夹）
-node scripts/export.mjs --platform both --out ./favorites-export
+node scripts/export.mjs --platform douyin,bilibili --out ./favorites-export
 
 # 3) 看结果
 cat ./favorites-export/summary.json
+```
+
+平台可多选（逗号分隔），也可用 `--all`；终端里不给 `--platform` 会交互式让你选：
+
+```bash
+node scripts/export.mjs --list-platforms          # 看支持哪些平台
+node scripts/export.mjs --platform douyin         # 只导抖音
+node scripts/export.mjs --platform bilibili       # 只导 B站
 ```
 
 常用参数：

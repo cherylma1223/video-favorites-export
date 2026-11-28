@@ -99,7 +99,7 @@ export async function exportDouyin({ profile = "Default", outDir, match = [], he
               description: ""
             });
           }
-          if (verbose) log("  分页 +" + (json.aweme_list || []).length + " has_more=" + json.has_more);
+          if (verbose) reporter.event("  分页 +" + (json.aweme_list || []).length + " has_more=" + json.has_more);
         }
       } catch (e) {}
     }
@@ -171,9 +171,18 @@ export async function exportDouyin({ profile = "Default", outDir, match = [], he
         state.folders = [];
         state.queue.length = 0;
         await session.send("Page.navigate", { url: FAV_URL });
-        await delay(9000);
-        const tab = await evaluate(session, CLICK_FAV_TAB);
-        if (tab === "no-tab") {
+        // SPA 渲染时机不定、点击也可能早于 hydration：轮询点「收藏」并排空网络响应，
+        // 直到 collects/list 返回收藏夹（最长 45 秒），而不是固定等 9 秒只点一次
+        let clicked = false;
+        for (let i = 0; i < 30 && state.folders.length === 0; i++) {
+          await delay(1500);
+          try {
+            const r = await evaluate(session, CLICK_FAV_TAB);
+            if (r === "ok") clicked = true;
+          } catch (e) {}
+          await drain(false);
+        }
+        if (!clicked) {
           const diag = await evaluate(session, "JSON.stringify({ title: document.title, login: document.body.innerText.indexOf(" + String.fromCharCode(39) + "登录" + String.fromCharCode(39) + ") > -1 })").catch(() => "{}");
           throw new PrecheckError("找不到「收藏」标签页（页面诊断 " + diag + "）");
         }
@@ -198,13 +207,13 @@ export async function exportDouyin({ profile = "Default", outDir, match = [], he
         await delay(60000);
       }
     }
-    log("抖音收藏夹共 " + state.folders.length + " 个");
+    reporter.event("抖音收藏夹共 " + state.folders.length + " 个");
 
     let targets = state.folders.filter((f) => f.folder_id);
-    log("收藏夹示例：" + state.folders.slice(0, 5).map((f) => f.folder_title).join(" / "));
+    reporter.event("收藏夹示例：" + state.folders.slice(0, 5).map((f) => f.folder_title).join(" / "));
     if (match.length) targets = targets.filter((f) => match.some((m) => f.folder_title.includes(m)));
     if (maxFolders > 0) targets = targets.slice(0, maxFolders);
-    log("待抓 " + targets.length + " 个");
+    reporter.event("待抓 " + targets.length + " 个");
     let totalItems = 0;
     let doneItems = 0;
     for (const f of targets) {
@@ -220,11 +229,11 @@ export async function exportDouyin({ profile = "Default", outDir, match = [], he
       const saved = [...state.videos.values()].filter((v) => v.folder_id === folder.folder_id).length;
       const resumeCount = Number(done[folder.folder_id] || 0);
       if (resumeCount > 0 && resumeCount >= folder.folder_count) {
-        log("跳过（已完成）" + folder.folder_title + " " + resumeCount + "/" + folder.folder_count);
+        reporter.event("跳过（已完成）" + folder.folder_title + " " + resumeCount + "/" + folder.folder_count);
         continue;
       }
       if (resumeCount > 0 && resumeCount < folder.folder_count && fresh === false) {
-        log("重抓（上次 " + resumeCount + "/" + folder.folder_count + "）" + folder.folder_title);
+        reporter.event("重抓（上次 " + resumeCount + "/" + folder.folder_count + "）" + folder.folder_title);
       }
 
       if (!first) {
@@ -242,7 +251,7 @@ export async function exportDouyin({ profile = "Default", outDir, match = [], he
         if (opened === "none") await delay(1200);
       }
       if (opened === "none") {
-        log("  找不到卡片，跳过");
+        reporter.event("  找不到卡片，跳过");
         continue;
       }
       await delay(3000);
@@ -258,10 +267,10 @@ export async function exportDouyin({ profile = "Default", outDir, match = [], he
         await drain(true);
         const mine = [...state.videos.values()].filter((v) => v.folder_id === folder.folder_id).length;
         if (round % 3 === 0) reporter.status(fmtBar(doneItems + mine, totalItems) + " · [" + (ti + 1) + "/" + targets.length + "] " + folder.folder_title + " · 第 " + (round + 1) + " 轮 · " + fmtDuration(Date.now() - tFolder));
-        if (state.reachedEnd.has(folder.folder_id)) { log("  到底（has_more=0）"); break; }
+        if (state.reachedEnd.has(folder.folder_id)) { reporter.event("  到底（has_more=0）"); break; }
         if (mine === prev) {
           stale += 1;
-          if (stale >= 6) { log("  放弃（连续 6 轮无新增）"); break; }
+          if (stale >= 6) { reporter.event("  放弃（连续 6 轮无新增）"); break; }
         } else {
           stale = 0;
           prev = mine;

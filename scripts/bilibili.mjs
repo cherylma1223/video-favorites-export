@@ -96,7 +96,7 @@ export async function exportBilibili({ profile = "Default", outDir, match = [], 
     throw new PrecheckError("Chrome 里没有 B 站登录态（缺 SESSDATA）。请先在浏览器登录 bilibili.com 后重试");
   }
 
-  const ctx = { cookie: cookieHeader(cookies), ua, pace, log };
+  const ctx = { cookie: cookieHeader(cookies), ua, pace, log: reporter.event };
   const nav = await httpJson(API + "/x/web-interface/nav", ctx);
   if (!nav || !nav.mid) throw new PrecheckError("B 站登录态已失效（nav 未返回 mid），请重新登录");
   log("B站账号：" + nav.uname + "（mid " + nav.mid + "）");
@@ -110,7 +110,6 @@ export async function exportBilibili({ profile = "Default", outDir, match = [], 
   if (match.length) folders = folders.filter((f) => match.some((m) => String(f.title || "").includes(m)));
   if (maxFolders > 0) folders = folders.slice(0, maxFolders);
   log("匹配到 " + folders.length + " 个收藏夹");
-  if (maxFolders > 0) folders = folders.slice(0, maxFolders);
 
   const progress = fresh ? {} : readProgress(progressFile);
   const done = progress.bilibili || {};

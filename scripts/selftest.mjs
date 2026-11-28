@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { mergeExports } from "./merge.mjs";
+import { resolvePlatforms, ALL_IDS } from "./platforms.mjs";
 import { EXIT, PrecheckError, RateLimitError, DomChangedError } from "./lib/errors.mjs";
 
 let failures = 0;
@@ -52,6 +53,12 @@ const skill = fs.readFileSync(path.join(root, "SKILL.md"), "utf8");
 check("SKILL.md 有 name", /^name:\s*[a-z0-9-]+/m.test(skill));
 check("SKILL.md 有 description", /^description:/m.test(skill));
 check("references 存在", fs.existsSync(path.join(root, "references", "output-schema.md")));
+
+console.log("平台选择");
+check("all 解析出全部平台", resolvePlatforms(["all"]).length === ALL_IDS.length);
+check("重复项去重", resolvePlatforms(["douyin", "douyin"]).length === 1);
+check("保持用户顺序", resolvePlatforms(["douyin", "bilibili"])[0].id === "douyin");
+check("未知平台报错", (() => { try { resolvePlatforms(["nope"]); return false; } catch (e) { return e.exitCode === EXIT.PRECHECK; } })());
 
 fs.rmSync(dir, { recursive: true, force: true });
 console.log(failures === 0 ? "\nselftest: 全部通过" : "\nselftest: " + failures + " 项失败");
