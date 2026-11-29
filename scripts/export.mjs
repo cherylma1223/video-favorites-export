@@ -106,7 +106,7 @@ async function main() {
     selected = await askPlatforms();
   } else {
     throw new ExportError(
-      "没有指定要导出的平台。非交互环境请显式传入，例如：--platform douyin,bilibili（可选 " + ALL_IDS.join(" / ") + "）",
+      "没有指定要导出的平台。如果你是替用户执行，请先询问用户要导出哪些平台（可多选），再传 --platform；不要自行决定。可用平台：" + ALL_IDS.join(" / ") + "，例：--platform douyin,bilibili（也可运行 --list-platforms 查看）",
       EXIT.PRECHECK
     );
   }
