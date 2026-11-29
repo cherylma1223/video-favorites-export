@@ -39,6 +39,7 @@ cat ./favorites-export/summary.json
 
 ```bash
 node scripts/export.mjs --list-platforms          # 看支持哪些平台
+node scripts/export.mjs --platform douyin --dry-run # 预演：只列计划，不抓取
 node scripts/export.mjs --platform douyin         # 只导抖音
 node scripts/export.mjs --platform bilibili       # 只导 B站
 ```

@@ -48,7 +48,7 @@ function writeJson(file, value) {
   fs.writeFileSync(file, JSON.stringify(value, null, 1), "utf8");
 }
 
-export async function exportDouyin({ profile = "Default", outDir, match = [], headed = false, maxFolders = 0, fresh = false, quiet = false, log = () => {} }) {
+export async function exportDouyin({ profile = "Default", outDir, match = [], headed = false, maxFolders = 0, fresh = false, quiet = false, dryRun = false, log = () => {} }) {
   const reporter = createReporter({ enabled: !quiet });
   const t0 = Date.now();
   const progressFile = path.join(outDir, "progress.json");
@@ -213,6 +213,10 @@ export async function exportDouyin({ profile = "Default", outDir, match = [], he
     reporter.event("收藏夹示例：" + state.folders.slice(0, 5).map((f) => f.folder_title).join(" / "));
     if (match.length) targets = targets.filter((f) => match.some((m) => f.folder_title.includes(m)));
     if (maxFolders > 0) targets = targets.slice(0, maxFolders);
+    if (dryRun) {
+      const planned = targets.map((f) => ({ folder_title: f.folder_title, folder_count: f.folder_count }));
+      return { platform: "douyin", folders: planned.length, videos: planned.reduce((n, f) => n + f.folder_count, 0), complete: 0, gaps: [], dry_run: true, planned, file: null };
+    }
     reporter.event("待抓 " + targets.length + " 个");
     let totalItems = 0;
     let doneItems = 0;

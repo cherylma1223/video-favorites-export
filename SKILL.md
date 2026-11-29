@@ -1,6 +1,6 @@
 ---
 name: video-favorites-export
-version: 1.1.0
+version: 1.2.0
 description: "把本机 Chrome 中已登录账号的 B站（哔哩哔哩）与抖音收藏夹导出为结构化 JSON：收藏夹列表、视频标题、作者、时长、链接、收藏时间。当用户要同步 / 备份 / 导出 B站收藏夹、抖音收藏夹、抖音「我的收藏」，或需要一份可导入数据库或表格的视频清单时使用。也可用于两个平台上「某主题」的收藏夹增量抓取。Export Bilibili / Douyin favorites to JSON."
 license: MIT
 metadata:
@@ -76,6 +76,26 @@ node scripts/export.mjs --all                       # 全部平台
 
 > 在终端里直接运行且不传 `--platform` 时，会给用户一个交互式多选菜单；
 > 非交互环境（被 agent 调用、管道）**不会静默导出全部**，而是以退出码 2 报错，要求显式指定。
+
+### 给 agent 的提问模板（照抄）
+
+必须先调用提问工具，形如：
+
+- 问题：要导出哪些平台的收藏夹？（可多选）
+- 选项：B站（`bilibili`） / 抖音（`douyin`）
+- 允许多选：是
+
+规则：用户没有明确选择时，**不得自行决定，也不得默认 `--all`**；用户不选则停止。
+
+### 先预演，再真正导出（推荐）
+
+```bash
+node scripts/export.mjs --platform douyin --dry-run
+```
+
+只做体检 + 列出「将导出 N 个收藏夹（约 M 条）」，**不抓取任何视频**。可先把这份计划回显给用户确认，再正式跑。
+
+`--dry-run` 同样遵守平台选择规则（仍需 `--platform` 或交互选择）。
 
 ### 扩展新平台（如小红书）
 

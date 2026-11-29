@@ -1,6 +1,6 @@
 {
  "name": "video-favorites-export",
- "version": "1.1.0",
+ "version": "1.2.0",
  "description": "Export Bilibili / Douyin favorites (收藏夹) from the local logged-in browser to structured JSON. 导出 B站/抖音收藏夹为 JSON。",
  "type": "module",
  "bin": {

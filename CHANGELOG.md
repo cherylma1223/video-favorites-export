@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.2.0
+
+- 新增 `--dry-run` 预演：只体检并列出「将导出 N 个收藏夹（约 M 条）」，不抓取任何视频；`summary.json` 标记 `dry_run: true`
+- SKILL.md 新增给 agent 的提问模板与硬规则（用户未明确选择时不得自行决定，也不得默认 `--all`）
+- README 补充预演用法
+
 ## 1.1.0
 
 - 平台选择改为显式：新增 `--platform <id,...>` 多选、`--all`、`--list-platforms`；非交互环境未指定平台时以退出码 2 报错，不再静默导出全部

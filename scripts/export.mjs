@@ -22,13 +22,15 @@ function parseArgs(argv) {
     headed: false,
     quiet: false,
     pace: 2000,
-    listPlatforms: false
+    listPlatforms: false,
+    dryRun: false
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--platform") opts.platformArgs.push(...splitList(argv[++i]));
     else if (a === "--all") opts.platformArgs.push("all");
     else if (a === "--list-platforms") opts.listPlatforms = true;
+    else if (a === "--dry-run") opts.dryRun = true;
     else if (a === "--match") opts.match.push(argv[++i]);
     else if (a === "--profile") opts.profile = argv[++i];
     else if (a === "--out") opts.out = argv[++i];
@@ -134,6 +136,7 @@ async function main() {
       maxFolders: opts.maxFolders,
       fresh: opts.fresh,
       headed: opts.headed,
+      dryRun: opts.dryRun,
       quiet: opts.quiet,
       log
     });
@@ -151,14 +154,17 @@ function finish(outDir, platforms, opts, log) {
   }), { folders: 0, videos: 0, complete: 0, gaps: 0 });
 
   let merged = null;
-  try {
-    merged = mergeExports(outDir);
-  } catch (e) {
-    merged = null;
+  if (!opts.dryRun) {
+    try {
+      merged = mergeExports(outDir);
+    } catch (e) {
+      merged = null;
+    }
   }
 
   const summary = {
     ok: true,
+    dry_run: Boolean(opts.dryRun),
     generated_at: new Date().toISOString(),
     out_dir: outDir,
     options: { profile: opts.profile, match: opts.match, fresh: opts.fresh, platforms: Object.keys(platforms) },
@@ -170,9 +176,18 @@ function finish(outDir, platforms, opts, log) {
   fs.writeFileSync(file, JSON.stringify(summary, null, 1), "utf8");
 
   log("");
+  if (opts.dryRun) {
+    for (const [id, p] of Object.entries(platforms)) {
+      log("[" + id + "] 将导出 " + p.folders + " 个收藏夹 / 约 " + p.videos + " 条");
+      for (const f of (p.planned || []).slice(0, 20)) log("    - " + f.folder_title + "（" + f.folder_count + "）");
+      if ((p.planned || []).length > 20) log("    … 其余 " + (p.planned.length - 20) + " 个");
+    }
+    log("预演结束：未抓取任何视频。去掉 --dry-run 即开始真实导出。");
+  } else {
   log("完成：共 " + totals.folders + " 个收藏夹 / " + totals.videos + " 条视频，完全对齐 " + totals.complete + " 个，缺口 " + totals.gaps + " 个");
   log("结果目录：" + outDir);
   log("机器可读摘要：" + file);
+  }
   console.log(JSON.stringify({ ok: true, out_dir: outDir, summary: file, totals }));
   return EXIT.OK;
 }

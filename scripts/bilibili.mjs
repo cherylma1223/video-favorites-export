@@ -72,7 +72,7 @@ function writeJson(file, value) {
   fs.writeFileSync(file, JSON.stringify(value, null, 1), "utf8");
 }
 
-export async function exportBilibili({ profile = "Default", outDir, match = [], pace = 2000, maxFolders = 0, fresh = false, headed = false, quiet = false, log = () => {} }) {
+export async function exportBilibili({ profile = "Default", outDir, match = [], pace = 2000, maxFolders = 0, fresh = false, headed = false, quiet = false, dryRun = false, log = () => {} }) {
   const reporter = createReporter({ enabled: !quiet });
   const t0 = Date.now();
   const ua = userAgent();
@@ -110,6 +110,10 @@ export async function exportBilibili({ profile = "Default", outDir, match = [], 
   if (match.length) folders = folders.filter((f) => match.some((m) => String(f.title || "").includes(m)));
   if (maxFolders > 0) folders = folders.slice(0, maxFolders);
   log("匹配到 " + folders.length + " 个收藏夹");
+  if (dryRun) {
+    const planned = folders.map((f) => ({ folder_title: f.title, folder_count: Number(f.media_count || 0) }));
+    return { platform: "bilibili", account: { mid: nav.mid, name: nav.uname }, folders: planned.length, videos: planned.reduce((n, f) => n + f.folder_count, 0), complete: 0, gaps: [], dry_run: true, planned, file: null };
+  }
 
   const progress = fresh ? {} : readProgress(progressFile);
   const done = progress.bilibili || {};
